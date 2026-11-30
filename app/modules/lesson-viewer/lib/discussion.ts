@@ -10,7 +10,6 @@ import {
 import { asc, eq } from "drizzle-orm";
 import { markdown, type Markdown } from "~/lib/text";
 import { renderComment } from "~/lib/comment-markdown.server";
-import type { RenderedComment } from "~/components/comment-thread";
 
 type CommentAuthor = {
   id: number;
@@ -28,6 +27,11 @@ type ThreadComment = {
   deleted: boolean;
   author: CommentAuthor;
   replies: ThreadComment[];
+};
+
+type RenderedThreadComment = Omit<ThreadComment, "replies"> & {
+  bodyHtml: string;
+  replies: RenderedThreadComment[];
 };
 
 function getCourseForLesson(lessonId: number) {
@@ -117,7 +121,7 @@ function getLessonThread(lessonId: number): ThreadComment[] {
  */
 async function renderThread(
   nodes: ThreadComment[]
-): Promise<RenderedComment[]> {
+): Promise<RenderedThreadComment[]> {
   return Promise.all(
     nodes.map(async (node) => ({
       ...node,
