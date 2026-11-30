@@ -180,7 +180,7 @@ export function getQuiz(quizId: number) {
 }
 
 /**
- * The lesson's quiz as a learner may see it, and their best attempt so far.
+ * The lesson's quiz as a Student may see it, and their best attempt so far.
  */
 export function getLessonQuiz(lessonId: number, userId: number | null) {
   const quizRecord = getQuizByLessonId(lessonId);
