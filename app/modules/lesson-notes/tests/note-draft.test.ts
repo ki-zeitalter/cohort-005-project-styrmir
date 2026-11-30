@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { describeNoteDraft } from "~/modules/lesson-notes";
+import {
+  BLANK_NOTE_MESSAGE,
+  describeNoteDraft,
+  NOTE_TOO_LONG_MESSAGE,
+} from "~/modules/lesson-notes";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
 describe("describeNoteDraft", () => {
@@ -72,5 +76,15 @@ describe("describeNoteDraft", () => {
 
   it("treats a whitespace-only saved note as empty", () => {
     expect(describeNoteDraft("", "  ").status).toBe("empty");
+  });
+});
+
+describe("note messages", () => {
+  it("asks for some text when the note is blank", () => {
+    expect(BLANK_NOTE_MESSAGE).toBe("Write something before saving your note.");
+  });
+
+  it("names the formatted limit when the note is too long", () => {
+    expect(NOTE_TOO_LONG_MESSAGE).toBe("Your note is over 2,000 characters.");
   });
 });
