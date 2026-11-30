@@ -5,7 +5,12 @@ import { Button } from "~/components/ui/button";
 import { Card, CardContent } from "~/components/ui/card";
 import { Textarea } from "~/components/ui/textarea";
 import { cn, formatRelativeTime } from "~/lib/utils";
-import { describeNoteDraft, type NoteDraft } from "~/modules/lesson-notes";
+import {
+  BLANK_NOTE_MESSAGE,
+  describeNoteDraft,
+  NOTE_TOO_LONG_MESSAGE,
+  type NoteDraft,
+} from "~/modules/lesson-notes";
 
 type SavedNote = { body: string; updatedAt: string } | null;
 
@@ -48,7 +53,9 @@ export function LessonNote({ note }: { note: SavedNote }) {
             <span
               className={cn(
                 "ml-auto text-xs",
-                draft.tooLong ? "text-destructive" : "text-muted-foreground"
+                draft.status === "too-long"
+                  ? "text-destructive"
+                  : "text-muted-foreground"
               )}
             >
               {draft.length} / {draft.maxLength}
@@ -88,9 +95,9 @@ function NoteStatus({
 
   const message = {
     empty: null,
-    blank: "Write something before saving your note.",
+    blank: BLANK_NOTE_MESSAGE,
     unsaved: "Unsaved changes",
-    "too-long": `Your note is over ${draft.maxLength.toLocaleString("en")} characters.`,
+    "too-long": NOTE_TOO_LONG_MESSAGE,
     saved: note ? `Saved ${formatRelativeTime(note.updatedAt)}` : null,
   }[draft.status];
   if (!message) return null;

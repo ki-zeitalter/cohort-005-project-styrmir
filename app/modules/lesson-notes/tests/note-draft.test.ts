@@ -7,7 +7,6 @@ describe("describeNoteDraft", () => {
     expect(describeNoteDraft("", "")).toEqual({
       length: 0,
       maxLength: MAX_NOTE_LENGTH,
-      tooLong: false,
       canSave: false,
       status: "empty",
     });
@@ -49,13 +48,12 @@ describe("describeNoteDraft", () => {
 
   it("allows a note of exactly the maximum length", () => {
     const draft = describeNoteDraft("a".repeat(MAX_NOTE_LENGTH), "");
-    expect(draft.tooLong).toBe(false);
+    expect(draft.status).toBe("unsaved");
     expect(draft.canSave).toBe(true);
   });
 
   it("cannot save a note over the maximum length", () => {
     const draft = describeNoteDraft("a".repeat(MAX_NOTE_LENGTH + 1), "");
-    expect(draft.tooLong).toBe(true);
     expect(draft.status).toBe("too-long");
     expect(draft.canSave).toBe(false);
   });

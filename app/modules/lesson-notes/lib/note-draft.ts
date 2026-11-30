@@ -11,40 +11,28 @@ export type NoteDraft = {
   /** Characters that will be saved: the server trims the note first. */
   length: number;
   maxLength: number;
-  tooLong: boolean;
   canSave: boolean;
   status: NoteDraftStatus;
 };
 
+export const BLANK_NOTE_MESSAGE = "Write something before saving your note.";
+export const NOTE_TOO_LONG_MESSAGE = `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters.`;
+
 export function describeNoteDraft(draft: string, saved: string): NoteDraft {
   const body = draft.trim();
-  const length = body.length;
-  const tooLong = length > MAX_NOTE_LENGTH;
-  const unsaved = body !== saved.trim();
+  const status = draftStatus(body, saved.trim());
 
   return {
-    length,
+    length: body.length,
     maxLength: MAX_NOTE_LENGTH,
-    tooLong,
-    canSave: unsaved && length > 0 && !tooLong,
-    status: draftStatus({ tooLong, unsaved, length, saved: saved.trim() }),
+    canSave: status === "unsaved",
+    status,
   };
 }
 
-function draftStatus({
-  tooLong,
-  unsaved,
-  length,
-  saved,
-}: {
-  tooLong: boolean;
-  unsaved: boolean;
-  length: number;
-  saved: string;
-}): NoteDraftStatus {
-  if (tooLong) return "too-long";
+function draftStatus(body: string, saved: string): NoteDraftStatus {
+  if (body.length > MAX_NOTE_LENGTH) return "too-long";
+  if (body === saved) return saved.length > 0 ? "saved" : "empty";
   // The server rejects an empty note, so clearing one cannot be saved.
-  if (unsaved && length === 0) return "blank";
-  if (unsaved) return "unsaved";
-  return saved.length > 0 ? "saved" : "empty";
+  return body.length === 0 ? "blank" : "unsaved";
 }

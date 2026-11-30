@@ -32,6 +32,10 @@ import { defaultNotifications } from "~/lib/notifications.server";
 import { isBookmarked, toggleBookmark } from "~/lib/bookmarks.server";
 import { getNote, saveNote } from "~/lib/notes.server";
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
+import {
+  BLANK_NOTE_MESSAGE,
+  NOTE_TOO_LONG_MESSAGE,
+} from "~/modules/lesson-notes";
 import { db } from "~/db";
 import { categories, courses, lessons, modules, users } from "~/db/schema";
 import { eq, or } from "drizzle-orm";
@@ -59,11 +63,8 @@ const saveNoteSchema = z.object({
   body: z
     .string()
     .trim()
-    .min(1, "Write something before saving your note.")
-    .max(
-      MAX_NOTE_LENGTH,
-      `Your note is over ${MAX_NOTE_LENGTH.toLocaleString("en")} characters, so it was not saved.`
-    ),
+    .min(1, BLANK_NOTE_MESSAGE)
+    .max(MAX_NOTE_LENGTH, `${NOTE_TOO_LONG_MESSAGE} It was not saved.`),
 });
 
 const deleteCommentSchema = z.object({
